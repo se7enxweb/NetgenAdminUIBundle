@@ -49,10 +49,5 @@
     },
     "scripts": {
         "test": "@php vendor/bin/phpunit --colors=always"
-    },
-    "extra": {
-        "branch-alias": {
-            "dev-master": "3.0.x-dev"
-        }
     }
 }
