@@ -29,7 +29,12 @@ jobs:
 
       - run: composer validate
 
-      - run: composer update --no-dev --prefer-dist --no-progress --no-scripts
+      # The development requirements need PHP 7, and one requirement has no release for the platform 4.6
+      - run: |
+          composer config minimum-stability dev
+          composer config prefer-stable true
+          composer config --unset require-dev
+          composer update --prefer-dist --no-progress --no-scripts --no-plugins
 
       - run: find bundle -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
 
