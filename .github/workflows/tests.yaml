@@ -1,0 +1,41 @@
+name: Install check
+
+# The unit tests of the bundle are still written for PHPUnit 7 and cannot run on PHP 8, so CI checks what can be
+# checked: the package installs, every PHP file parses, and the tests that run on the platform 4.6 pass.
+
+on:
+  push:
+    branches:
+      - '4.x'
+  pull_request: ~
+
+jobs:
+  install:
+    name: PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.3']
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: phpunit:9
+
+      - run: composer validate
+
+      # The development requirements need PHP 7, and one requirement has no release for the platform 4.6
+      - run: |
+          composer config minimum-stability dev
+          composer config prefer-stable true
+          composer config --unset require-dev
+          composer update --prefer-dist --no-progress --no-scripts --no-plugins
+
+      - run: find bundle -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+
+      - run: phpunit --no-configuration --bootstrap vendor/autoload.php tests/Layouts/CreateContentRouteMatcherTest.php

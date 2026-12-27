@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Netgen\Bundle\AdminUIBundle\Layouts;
 
+use Ibexa\Core\MVC\Symfony\SiteAccess;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\CacheWarmer\WarmableInterface;
 use Symfony\Component\Routing\Matcher\RequestMatcherInterface;
@@ -51,8 +52,9 @@ final class CreateContentRouteMatcher implements RouterInterface, RequestMatcher
     {
         $innerMatch = $this->router->matchRequest($request);
 
-        $siteAccessName = $request->attributes->get('siteaccess')->name;
-        if (!in_array($siteAccessName, $this->siteAccesses, true)) {
+        // Routes such as the one of the user context hash are matched without a siteaccess
+        $siteAccess = $request->attributes->get('siteaccess');
+        if (!$siteAccess instanceof SiteAccess || !in_array($siteAccess->name, $this->siteAccesses, true)) {
             return $innerMatch;
         }
 
