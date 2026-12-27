@@ -39,4 +39,6 @@ jobs:
 
       - run: find bundle -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
 
-      - run: phpunit --no-configuration --bootstrap vendor/autoload.php tests/Layouts
+      - run: phpunit --no-configuration --bootstrap vendor/autoload.php tests/Layouts/CreateContentRouteMatcherTest.php
+
+      - run: phpunit --no-configuration --bootstrap vendor/autoload.php tests/Layouts/RelatedLayoutsLoaderTest.php
