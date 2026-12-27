@@ -34,8 +34,9 @@ jobs:
           composer config minimum-stability dev
           composer config prefer-stable true
           composer config --unset require-dev
+          composer require --no-update se7enxweb/layouts-core:1.4.x-dev se7enxweb/layouts-ibexa:1.4.x-dev
           composer update --prefer-dist --no-progress --no-scripts --no-plugins
 
       - run: find bundle -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
 
-      - run: phpunit --no-configuration --bootstrap vendor/autoload.php tests/Layouts/CreateContentRouteMatcherTest.php
+      - run: phpunit --no-configuration --bootstrap vendor/autoload.php tests/Layouts

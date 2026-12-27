@@ -8,6 +8,7 @@ use Ibexa\Contracts\Core\Repository\Values\Content\Location;
 use Netgen\Layouts\API\Service\LayoutService;
 use Netgen\Layouts\API\Values\Layout\Layout;
 use Netgen\Layouts\API\Values\Value;
+use Netgen\Layouts\Ibexa\Persistence\LayoutUsageLoader;
 use PDO;
 use Ramsey\Uuid\Uuid;
 
@@ -23,12 +24,21 @@ class RelatedLayoutsLoader
      */
     protected $databaseConnection;
 
+    /**
+     * Searches the selected layouts storage. Older versions of layouts-ibexa do not have it.
+     *
+     * @var \Netgen\Layouts\Ibexa\Persistence\LayoutUsageLoader|null
+     */
+    protected $layoutUsageLoader;
+
     public function __construct(
         LayoutService $layoutService,
-        Connection $databaseConnection
+        Connection $databaseConnection,
+        ?LayoutUsageLoader $layoutUsageLoader = null
     ) {
         $this->layoutService = $layoutService;
         $this->databaseConnection = $databaseConnection;
+        $this->layoutUsageLoader = $layoutUsageLoader;
     }
 
     /**
@@ -43,6 +53,15 @@ class RelatedLayoutsLoader
      */
     public function loadRelatedLayouts(Location $location)
     {
+        if ($this->layoutUsageLoader !== null) {
+            return array_map(
+                function (string $layoutUuid) {
+                    return $this->layoutService->loadLayout(Uuid::fromString($layoutUuid));
+                },
+                $this->layoutUsageLoader->loadRelatedLayoutUuids($location->id, $location->contentInfo->id)
+            );
+        }
+
         $query = $this->databaseConnection->createQueryBuilder();
 
         $query->select('DISTINCT l.uuid')

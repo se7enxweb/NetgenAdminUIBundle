@@ -8,6 +8,7 @@ services:
         arguments:
             - "@netgen_layouts.api.service.layout"
             - "@database_connection"
+            - "@?netgen_layouts.ibexa.persistence.layout_usage_loader"
 
     netgen_admin_ui.layouts.create_content_route_matcher:
         class: Netgen\Bundle\AdminUIBundle\Layouts\CreateContentRouteMatcher
