@@ -117,6 +117,11 @@ class SecurityListener implements EventSubscriberInterface
             return;
         }
 
+        // The pages for a forgotten password are made for visitors who cannot sign in.
+        if (preg_match('#^(/[^/\s]+)?/user/(forgot-password(/login|/migration)?|reset-password/[^/\s]+)$#D', $pathInfo)) {
+            return;
+        }
+
         // Skip internal Symfony paths (toolbar, profiler, error pages) entirely —
         // do not redirect and do not store them as a login target.
         foreach (self::INTERNAL_PATH_PREFIXES as $prefix) {
